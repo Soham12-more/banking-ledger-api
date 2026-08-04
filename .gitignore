@@ -1,0 +1,54 @@
+# --- build output ---------------------------------------------------------
+target/
+build/
+out/
+
+# --- Maven wrapper --------------------------------------------------------
+# The wrapper itself is COMMITTED on purpose: `./mvnw` must work on a fresh
+# clone with no Maven installed. Only the downloaded distribution is ignored.
+.mvn/wrapper/maven-wrapper-*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- IDEs -----------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+nbproject/private/
+
+# --- local configuration --------------------------------------------------
+# Never commit real values. Ship .example files instead and document the
+# variables in the README.
+.env
+.env.*
+!.env.example
+application-local.*
+application-dev.*
+application-secrets.*
+src/main/resources/application-local.*
+src/test/resources/application-local.*
+toolchains.xml
+!toolchains.xml.example
+
+# --- logs and runtime junk ------------------------------------------------
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# --- OS junk --------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~

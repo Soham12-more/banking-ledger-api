@@ -1,0 +1,20 @@
+# Normalise line endings in the repository to LF, whatever the contributor's OS.
+#
+# This matters for more than tidiness: mvnw is a shell script, and if it is
+# checked out with CRLF on Linux or macOS the shebang line ends in \r and the
+# script fails with a confusing "bad interpreter" error on a fresh clone.
+* text=auto eol=lf
+
+# Windows-only scripts must keep CRLF or cmd.exe mis-parses them.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Explicit, because these two decide whether a fresh clone can build at all.
+mvnw      text eol=lf
+mvnwDebug text eol=lf
+
+# Never touched.
+*.jar binary
+*.zip binary
+*.png binary
+*.jpg binary

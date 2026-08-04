@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copy to ~/.m2/toolchains.xml and set jdkHome to your own JDK 21 path.
+
+  The build REQUIRES this file. pom.xml declares a jdk toolchain of
+  version=21 / vendor=temurin, and maven-toolchains-plugin fails the build if no
+  matching JDK is registered:
+
+      [ERROR] No toolchain found for type jdk
+      [ERROR] jdk [ vendor='temurin' version='21' ]
+
+  That hard failure is deliberate. Compiling with `-\-release 21` on whatever JDK
+  happens to be on PATH constrains the source level but still RUNS the compiler
+  and the test fork on the host JDK, so bytecode gets verified by a different VM
+  than production uses and the tests exercise a different runtime's
+  Hibernate/ByteBuddy behaviour. The toolchain makes source level and runtime
+  agree, and refusing to fall back is what keeps it honest.
+
+  Get a JDK 21 from https://adoptium.net/temurin/releases/?version=21 -- the .zip
+  or .tar.gz needs no installer and no admin rights.
+
+  If you use a different vendor, change BOTH the <vendor> here and the one in
+  pom.xml; they only have to match each other.
+-->
+<toolchains xmlns="http://maven.apache.org/TOOLCHAINS/1.1.0"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://maven.apache.org/TOOLCHAINS/1.1.0 http://maven.apache.org/xsd/toolchains-1.1.0.xsd">
+
+  <toolchain>
+    <type>jdk</type>
+    <provides>
+      <version>21</version>
+      <vendor>temurin</vendor>
+    </provides>
+    <configuration>
+      <!-- Linux/macOS: /opt/jdk-21   Windows: C:\path\to\jdk-21 -->
+      <jdkHome>/path/to/your/jdk-21</jdkHome>
+    </configuration>
+  </toolchain>
+
+</toolchains>
