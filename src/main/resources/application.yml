@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: banking-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/banking}
+    username: ${DB_USER:banking}
+    password: ${DB_PASSWORD:banking}
+    hikari:
+      # The transfer path holds row locks for the duration of a transaction, so pool
+      # size bounds how many transfers can be in flight. Too small and threads queue on
+      # the pool instead of on the locks, which hides real lock contention behind
+      # connection-acquisition timeouts.
+      maximum-pool-size: 20
+      connection-timeout: 10000
+
+  jpa:
+    # Flyway owns the schema. `validate` makes Hibernate check the entity mappings
+    # against the migrated tables at boot and fail fast on a mismatch, without ever
+    # being able to alter anything itself.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 20
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+banking:
+  security:
+    jwt:
+      # NO DEFAULT, on purpose. A literal here would ship in the jar and become the key
+      # every unconfigured deployment silently signs with. With no default, Spring fails
+      # to start until JWT_SECRET is supplied -- a loud boot failure instead of a quiet
+      # compromise. Must be at least 32 bytes; JwtService checks and fails fast.
+      secret: ${JWT_SECRET}
+
+      # Short-lived by design. These tokens are not revocable in themselves, so the TTL
+      # bounds how long a stolen one is useful. The window is narrowed further by the JWT
+      # filter re-checking the user on every request, which makes an explicitly disabled
+      # account lose access immediately rather than at expiry.
+      access-token-ttl: PT15M
+      issuer: banking-api
+
+  idempotency:
+    # How long a CLAIMED record is trusted before it becomes ELIGIBLE for takeover.
+    #
+    # This is a backstop, not a correctness parameter. Since the fence landed
+    # (claim_generation) a takeover can no longer cause a double-spend even if it fires
+    # while the original owner is alive and working: that owner's completion update
+    # matches zero rows and its transaction rolls back. Takeover additionally requires
+    # that no ledger entries exist for the claim, so the database, not the clock, has the
+    # final say.
+    #
+    # It is therefore set far above anything a healthy transfer could take, rather than
+    # tuned close to p99. Observed transfer latency under the 50-thread contention test is
+    # single-digit milliseconds; the theoretical worst case is a lock wait, and no
+    # lock_timeout is set on the connection (deliberately -- see
+    # AccountRepository.findByIdForUpdate), so a pathological wait is bounded only by the
+    # transaction itself. 15 minutes is comfortably beyond all of that while still
+    # bounding how long a genuinely crashed process can hold a key hostage.
+    #
+    # Erring long is the cheap direction: too long merely delays recovery of a dead
+    # process's key, and callers get an explicable 409 meanwhile. Too short causes
+    # avoidable takeover churn against live owners.
+    claim-timeout: PT15M
+
+logging:
+  level:
+    com.example.banking: INFO
