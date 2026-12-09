@@ -4,6 +4,8 @@ A REST banking API built on a double-entry ledger. Every movement of money — t
 
 Java 21 · Spring Boot 3.5 · PostgreSQL 16 · Flyway · Spring Security 6 + JWT · Testcontainers
 
+**Live demo:** https://banking-ledger-api-cs7w.onrender.com — deployed on Render's free plan, so the first request after a quiet period can take about 50 seconds while the instance wakes up. Every endpoint except `POST /api/v1/auth/login` needs a JWT, so an unauthenticated call such as `GET /api/v1/accounts/1` answers `401` with a problem+json body. There is no public demo account.
+
 ---
 
 ## Run it
