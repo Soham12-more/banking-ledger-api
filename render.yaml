@@ -1,0 +1,40 @@
+# Render Blueprint: one free Postgres database + the API as a Docker web service.
+# Secrets are never stored in this file: Render generates JWT_SECRET itself and
+# injects the database credentials directly from the database it creates.
+databases:
+  - name: banking-db
+    plan: free
+    region: singapore
+    databaseName: banking
+    user: banking
+
+services:
+  - type: web
+    name: banking-ledger-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: banking-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: banking-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: banking-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: banking-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: banking-db
+          property: password
